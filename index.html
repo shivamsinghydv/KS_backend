@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Plant Disease Detector</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; }
+        #preview { max-width: 300px; margin: 20px; display: none; }
+        .result { font-weight: bold; font-size: 1.2em; color: green; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>🌿 Plant Disease AI</h1>
+    <input type="file" id="imageInput" accept="image/*">
+    <br>
+    <img id="preview">
+    <div id="status"></div>
+    <div id="result" class="result"></div>
+
+    <script>
+        const input = document.getElementById('imageInput');
+        const resultDiv = document.getElementById('result');
+        const statusDiv = document.getElementById('status');
+        const preview = document.getElementById('preview');
+
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Show preview
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'inline-block';
+            
+            // Prepare data
+            const formData = new FormData();
+            formData.append('file', file);
+
+            statusDiv.innerText = "Analyzing... 🔍";
+            resultDiv.innerText = "";
+
+            try {
+                // Call the SAME endpoint your Flutter app will use
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                statusDiv.innerText = "";
+                resultDiv.innerText = `Prediction: ${data.class} (${(data.confidence * 100).toFixed(2)}%)`;
+            } catch (err) {
+                statusDiv.innerText = "Error contacting API ❌";
+                console.error(err);
+            }
+        };
+    </script>
+</body>
+</html>
