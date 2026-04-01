@@ -1,4 +1,5 @@
-from fastapi import FastAPI, UploadFile, File
+]from fastapi import FastAPI, UploadFile, File
+
 from fastapi.responses import FileResponse
 import tensorflow as tf
 import numpy as np
@@ -21,13 +22,14 @@ async def load_model():
     model = tf.keras.models.load_model("best_model_phase2.keras")
     with open("class_names.json", "r") as f:
         class_names = json.load(f)
-    print("Model and Classes loaded successfully../")
+    print("✅ Model and Classes loaded successfully")
+
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
     contents = await file.read()
     img = Image.open(io.BytesIO(contents)).convert("RGB")
-    img = img.resize(224, 224)
+    img = img.resize((224, 224))
     
     img_array = np.array(img).astype("float32")
     img_batch = np.expand_dims(img_array, axis=0)
@@ -41,7 +43,8 @@ async def predict(file: UploadFile = File(...)):
         "confidence": float(preds[idx])
     }
 
+
 @app.get("/")
 async def read_index():
     # Ensure index.html exists in the same directory
-    return FileResponse('index.html')
+    return FileResponse('index.html') 
