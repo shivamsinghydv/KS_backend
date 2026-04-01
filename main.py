@@ -27,7 +27,7 @@ async def load_model():
 async def predict(file: UploadFile = File(...)):
     contents = await file.read()
     img = Image.open(io.BytesIO(contents)).convert("RGB")
-    img = img.resize((224, 224))
+    img = tf.image.resize_with_pad(img, 224, 224)
     
     img_array = np.array(img).astype("float32")
     img_batch = np.expand_dims(img_array, axis=0)
