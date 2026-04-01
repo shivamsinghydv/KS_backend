@@ -21,13 +21,13 @@ async def load_model():
     model = tf.keras.models.load_model("best_model_phase2.keras")
     with open("class_names.json", "r") as f:
         class_names = json.load(f)
-    print("✅ Model and Classes loaded successfully")
+    print("Model and Classes loaded successfully../")
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
     contents = await file.read()
     img = Image.open(io.BytesIO(contents)).convert("RGB")
-    img = img.resize((224, 224), Image.LANCZOS)
+    img = img.resize(224, 224)
     
     img_array = np.array(img).astype("float32")
     img_batch = np.expand_dims(img_array, axis=0)
