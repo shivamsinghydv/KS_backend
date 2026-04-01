@@ -48,3 +48,43 @@ async def predict(file: UploadFile = File(...)):
 async def read_index():
     # Ensure index.html exists in the same directory
     return FileResponse('index.html') 
+
+
+# from fastapi import FastAPI, UploadFile, File
+# from pydantic import BaseModel
+# import joblib
+# import pandas as pd
+# # import your_image_library (torch/tensorflow) for disease detection
+
+# app = FastAPI()
+
+# # Load the models at startup
+# crop_model = joblib.load("crop_model.pkl")
+# # disease_model = load_your_disease_model("disease_model.h5")
+
+# # Define the schema for the Soil Form
+# class SoilData(BaseModel):
+#     N: float
+#     P: float
+#     K: float
+#     temperature: float
+#     humidity: float
+#     ph: float
+#     rainfall: float
+#     texture: str  # "Sandy", "Loamy", or "Clayey"
+
+# @app.post("/predict/crop")
+# async def recommend_crop(data: SoilData):
+#     # Convert Pydantic model to DataFrame for the sklearn pipeline
+#     input_df = pd.DataFrame([data.dict()])
+    
+#     # The pipeline handles scaling and One-Hot Encoding automatically
+#     prediction = crop_model.predict(input_df)
+    
+#     return {"suggested_crop": prediction[0]}
+
+# # Your existing disease detection endpoint
+# @app.post("/predict/disease")
+# async def detect_disease(file: UploadFile = File(...)):
+#     # Your existing logic here
+#     return {"status": "disease detected"}
