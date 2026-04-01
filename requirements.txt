@@ -1,6 +1,7 @@
-tensorflow-cpu
 fastapi
 uvicorn
+joblib
+scikit-learn
+pandas
 python-multipart
-Pillow
-numpy
+tensorflow-cpu
