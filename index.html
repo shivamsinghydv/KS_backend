@@ -1,57 +1,132 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Plant Disease Detector</title>
+    <title>Agri-AI Dashboard</title>
     <style>
-        body { font-family: sans-serif; text-align: center; padding: 50px; }
-        #preview { max-width: 300px; margin: 20px; display: none; }
-        .result { font-weight: bold; font-size: 1.2em; color: green; margin-top: 20px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; padding: 20px; background-color: #f4f7f6; }
+        .container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 350px; }
+        h1 { color: #2e7d32; }
+        h2 { color: #388e3c; border-bottom: 2px solid #e8f5e9; padding-bottom: 10px; }
+        input, select { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; }
+        button { background-color: #2e7d32; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
+        button:hover { background-color: #1b5e20; }
+        #preview { max-width: 100%; margin: 20px 0; display: none; border-radius: 8px; }
+        .result { font-weight: bold; font-size: 1.1em; color: #1b5e20; margin-top: 15px; min-height: 25px; }
+        .loading { color: #666; font-style: italic; }
     </style>
 </head>
 <body>
-    <h1>🌿 Plant Disease AI</h1>
-    <input type="file" id="imageInput" accept="image/*">
-    <br>
-    <img id="preview">
-    <div id="status"></div>
-    <div id="result" class="result"></div>
+
+    <h1>🌿 Agri-AI Management Tool</h1>
+    <p>Test your Disease Detection and Crop Recommendation models below.</p>
+
+    <div class="container">
+        
+        <!-- SECTION 1: DISEASE DETECTION -->
+        <div class="card">
+            <h2>Disease Detector</h2>
+            <p>Upload a leaf photo to diagnose health.</p>
+            <input type="file" id="imageInput" accept="image/*">
+            <img id="preview">
+            <div id="diseaseStatus" class="loading"></div>
+            <div id="diseaseResult" class="result"></div>
+        </div>
+
+        <!-- SECTION 2: CROP RECOMMENDATION -->
+        <div class="card">
+            <h2>Crop Suggester</h2>
+            <p>Enter soil data to find the best crop.</p>
+            <input type="number" id="n_val" placeholder="Nitrogen (N)">
+            <input type="number" id="p_val" placeholder="Phosphorus (P)">
+            <input type="number" id="k_val" placeholder="Potassium (K)">
+            <input type="number" id="temp_val" placeholder="Temperature (°C)">
+            <input type="number" id="humid_val" placeholder="Humidity (%)">
+            <input type="number" id="ph_val" placeholder="Soil pH" step="0.1">
+            <input type="number" id="rain_val" placeholder="Rainfall (mm)">
+            <select id="texture_val">
+                <option value="">-- Select Soil Texture --</option>
+                <option value="Sandy">Sandy</option>
+                <option value="Loamy">Loamy</option>
+                <option value="Clayey">Clayey</option>
+            </select>
+            <button onclick="recommendCrop()">Get Recommendation</button>
+            <div id="cropStatus" class="loading"></div>
+            <div id="cropResult" class="result"></div>
+        </div>
+
+    </div>
 
     <script>
-        const input = document.getElementById('imageInput');
-        const resultDiv = document.getElementById('result');
-        const statusDiv = document.getElementById('status');
+        // --- DISEASE DETECTION LOGIC ---
+        const imageInput = document.getElementById('imageInput');
+        const diseaseResult = document.getElementById('diseaseResult');
+        const diseaseStatus = document.getElementById('diseaseStatus');
         const preview = document.getElementById('preview');
 
-        input.onchange = async (e) => {
+        imageInput.onchange = async (e) => {
             const file = e.target.files[0];
             if (!file) return;
 
-            // Show preview
             preview.src = URL.createObjectURL(file);
-            preview.style.display = 'inline-block';
-            
-            // Prepare data
+            preview.style.display = 'block';
+
             const formData = new FormData();
             formData.append('file', file);
 
-            statusDiv.innerText = "Analyzing... 🔍";
-            resultDiv.innerText = "";
+            diseaseStatus.innerText = "Analyzing leaf... 🔍";
+            diseaseResult.innerText = "";
 
             try {
-                // Call the SAME endpoint your Flutter app will use
-                const response = await fetch('/predict', {
-                    method: 'POST',
-                    body: formData
-                });
+                const response = await fetch('/predict/disease', { method: 'POST', body: formData });
                 const data = await response.json();
-                
-                statusDiv.innerText = "";
-                resultDiv.innerText = `Prediction: ${data.class} (${(data.confidence * 100).toFixed(2)}%)`;
+                diseaseStatus.innerText = "";
+                diseaseResult.innerText = `Prediction: ${data.class} (${(data.confidence * 100).toFixed(2)}%)`;
             } catch (err) {
-                statusDiv.innerText = "Error contacting API ❌";
-                console.error(err);
+                diseaseStatus.innerText = "Error contacting API ❌";
             }
         };
+
+        // --- CROP RECOMMENDATION LOGIC ---
+        async function recommendCrop() {
+            const cropResult = document.getElementById('cropResult');
+            const cropStatus = document.getElementById('cropStatus');
+            
+            // Gather values
+            const payload = {
+                N: parseFloat(document.getElementById('n_val').value),
+                P: parseFloat(document.getElementById('p_val').value),
+                K: parseFloat(document.getElementById('k_val').value),
+                temperature: parseFloat(document.getElementById('temp_val').value),
+                humidity: parseFloat(document.getElementById('humid_val').value),
+                ph: parseFloat(document.getElementById('ph_val').value),
+                rainfall: parseFloat(document.getElementById('rain_val').value),
+                texture: document.getElementById('texture_val').value
+            };
+
+            // Basic Validation
+            if (Object.values(payload).some(v => v === "" || isNaN(v) && typeof v !== 'string')) {
+                alert("Please fill all soil data fields.");
+                return;
+            }
+
+            cropStatus.innerText = "Consulting soil model... 🌱";
+            cropResult.innerText = "";
+
+            try {
+                const response = await fetch('/predict/crop', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                cropStatus.innerText = "";
+                cropResult.innerText = `Suggested Crop: ${data.suggested_crop}`;
+            } catch (err) {
+                cropStatus.innerText = "Error contacting API ❌";
+                console.error(err);
+            }
+        }
     </script>
 </body>
 </html>
