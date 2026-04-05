@@ -1,5 +1,6 @@
 ---
-title: KS Backend
+title: Krishi Sahyog Backend
+description: Backend code for the krishi Sahyog platform.
 emoji: 🌖
 colorFrom: pink
 colorTo: green
